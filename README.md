@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.com/grepruby/projects/client/after-hours/live-chance-sweep/entrypoint.git
+git remote add origin https://gitlab.com/grepruby/projects/client/after-hours/live-chance/entrypoint.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.com/grepruby/projects/client/after-hours/live-chance-sweep/entrypoint/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.com/grepruby/projects/client/after-hours/live-chance/entrypoint/-/settings/integrations)
 
 ## Collaborate with your team
 

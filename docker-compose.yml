@@ -1,0 +1,221 @@
+version: "3.5"
+
+networks:
+  live_chance_sweep:
+    name: live_chance_sweep
+
+services:
+  redis-database:
+    image: redis:5.0.7-alpine
+    command: redis-server --requirepass "8iPRyW7i1q7wEkDE"
+    volumes:
+      - ./docker_volumes_data/redis-database:/data
+    ports:
+      - "7000:6379"
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  database:
+    image: postgres:12.1
+    volumes:
+      - ./docker_volumes_data/database:/var/lib/postgresql/data
+    ports:
+      - "7001:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ZLKLMqzHy2308jU6
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  admin-backend:
+    build:
+      context: ../admin/backend
+      target: builder
+    command: ["npm", "run", "start:dev"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - /home/node/app/node_modules/
+      - ../admin/backend:/home/node/app/
+    ports:
+      - "7002:8080"
+      - "5630:9229"
+    env_file: .env
+    depends_on:
+      - database
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  admin-frontend:
+    build:
+      context: ../admin/frontend
+      target: builder
+    command: ["npm", "run", "start"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - /home/node/app/node_modules/
+      - ../admin/frontend:/home/node/app/
+    ports:
+      - "7003:8080"
+      - "5631:9229"
+    env_file: .env
+    depends_on:
+      - database
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  user-backend:
+    build:
+      context: ../user/backend
+      target: builder
+    command: ["npm", "run", "start:dev"]
+    volumes:
+      - /home/node/app/node_modules/
+      - ../user/backend:/home/node/app/
+    ports:
+      - "7004:8080"
+      - "5632:9229"
+    env_file: .env
+    depends_on:
+      - database
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  # user-frontend:
+  #   build:
+  #     context: ../user/frontend
+  #     target: builder
+  #   command: ["npm", "run", "start"]
+  #   volumes:
+  #     - /home/node/app/node_modules/
+  #     - ../user/frontend:/home/node/app/
+  #   ports:
+  #     - "7005:8080"
+  #     - "5633:9229"
+  #   env_file: .env
+  #   depends_on:
+  #     - user-backend
+  #   logging:
+  #     options:
+  #       max-size: "200k"
+  #       max-file: "10"
+  #   networks:
+  #     - live_chance_sweep
+
+  game-engine-and-queue-workers:
+    build:
+      context: ../game-engine-and-queue-workers
+      target: builder
+    command: ["npm", "run", "start:dev:workers"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - /home/node/app/node_modules/
+      - ../game-engine-and-queue-workers:/home/node/app/
+    ports:
+      - "7006:8080"
+      - "5634:9229"
+    env_file: .env
+    depends_on:
+      - redis-database
+      - user-backend
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  game-engine-and-queue-workers-dashboard:
+    build:
+      context: ../game-engine-and-queue-workers
+      target: builder
+    command: ["npm", "run", "start:dev"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - /home/node/app/node_modules/
+      - ../game-engine-and-queue-workers:/home/node/app/
+    ports:
+      - "7007:8080"
+      - "5635:9229"
+    env_file: .env
+    depends_on:
+      - redis-database
+      - user-backend
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  pg-admin:
+    image: dpage/pgadmin4:4.18
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: ZLKLMqzHy2308jU6
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - "7008:80"
+    volumes:
+      - ./docker_volumes_data/pgadmin-data:/var/lib/pgadmin
+    logging:
+      options:
+        max-size: "200k"
+        max-file: "10"
+    networks:
+      - live_chance_sweep
+
+  redis-dashboard:
+    image: rediscommander/redis-commander:latest
+    restart: always
+    environment:
+      - REDIS_HOST=redis-database
+      - REDIS_PASSWORD=8iPRyW7i1q7wEkDE
+      - HTTP_USER=username
+      - HTTP_PASSWORD=8iPRyW7i1q7wEkDE
+      - READ_ONLY=TRUE
+    ports:
+      - "7009:8081"
+    networks:
+      - live_chance_sweep
+
+
+  # nginx:
+  #   image: nginx:1.19.6-alpine
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/conf.d/default.conf
+  #   restart: always
+  #   ports:
+  #     - 80:80
+  #   environment:
+  #     NGINX_PORT: 80
+  #   logging:
+  #     options:
+  #       max-size: "200k"
+  #       max-file: "10"
+  #   networks:
+  #     - live_chance_sweep
