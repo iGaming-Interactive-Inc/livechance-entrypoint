@@ -11,7 +11,7 @@ services:
     volumes:
       - ./docker_volumes_data/redis-database:/data
     ports:
-      - "9100:6379"
+      - "8000:6379"
     logging:
       options:
         max-size: "200k"
@@ -24,7 +24,7 @@ services:
     volumes:
       - ./docker_volumes_data/database:/var/lib/postgresql/data
     ports:
-      - "9101:5432"
+      - "8001:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ZLKLMqzHy2308jU6
@@ -46,8 +46,8 @@ services:
       - /home/node/app/node_modules/
       - ../admin/backend:/home/node/app/
     ports:
-      - "9102:8080"
-      - "5730:9229"
+      - "8002:8080"
+      - "5630:9229"
     env_file: .env
     depends_on:
       - database
@@ -69,8 +69,8 @@ services:
       - /home/node/app/node_modules/
       - ../admin/frontend:/home/node/app/
     ports:
-      - "9103:8080"
-      - "5731:9229"
+      - "8003:8080"
+      - "5631:9229"
     env_file: .env
     depends_on:
       - database
@@ -90,8 +90,8 @@ services:
       - /home/node/app/node_modules/
       - ../user/backend:/home/node/app/
     ports:
-      - "9104:8080"
-      - "5732:9229"
+      - "8004:8080"
+      - "5632:9229"
     env_file: .env
     depends_on:
       - database
@@ -111,8 +111,8 @@ services:
       - /home/node/app/node_modules/
       - ../user/frontend:/home/node/app/
     ports:
-      - "9105:8080"
-      - "5733:9229"
+      - "8005:8080"
+      - "5633:9229"
     env_file: .env
     depends_on:
       - user-backend
@@ -134,8 +134,8 @@ services:
       - /home/node/app/node_modules/
       - ../game-engine-and-queue-workers:/home/node/app/
     ports:
-      - "9106:8080"
-      - "5734:9229"
+      - "8006:8080"
+      - "5634:9229"
     env_file: .env
     depends_on:
       - redis-database
@@ -158,8 +158,8 @@ services:
       - /home/node/app/node_modules/
       - ../game-engine-and-queue-workers:/home/node/app/
     ports:
-      - "9107:8080"
-      - "5735:9229"
+      - "8007:8080"
+      - "5635:9229"
     env_file: .env
     depends_on:
       - redis-database
@@ -179,7 +179,7 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ZLKLMqzHy2308jU6
       PGADMIN_LISTEN_PORT: 80
     ports:
-      - "9108:80"
+      - "8008:80"
     volumes:
       - ./docker_volumes_data/pgadmin-data:/var/lib/pgadmin
     logging:
@@ -199,7 +199,7 @@ services:
       - HTTP_PASSWORD=8iPRyW7i1q7wEkDE
       - READ_ONLY=TRUE
     ports:
-      - "9109:8081"
+      - "8009:8081"
     networks:
       - live_chance_sweep
 
